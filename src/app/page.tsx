@@ -1,65 +1,112 @@
-import Image from "next/image";
+import Link from "next/link";
+import { PageHeader } from "@/components/layout/PageHeader";
+import { Card } from "@/components/ui/Card";
+import { ProgressBar } from "@/components/ui/ProgressBar";
+import { Button } from "@/components/ui/Button";
+import { LicitacaoCard } from "@/components/licitacoes/LicitacaoCard";
+import { acervo, licitacoes } from "@/lib/mock-data";
 
 export default function Home() {
+  const ativas = licitacoes.filter((l) => l.status !== "enviada");
+  const vencidos = acervo.filter((d) => d.status === "vencido");
+  const mediaAproveitamento = Math.round(
+    licitacoes.reduce((acc, l) => acc + l.percentual, 0) / licitacoes.length
+  );
+
+  const stats = [
+    { label: "Licitações ativas", value: ativas.length, hint: "em análise ou andamento" },
+    { label: "Documentos no acervo", value: acervo.length, hint: `${acervo.length - vencidos.length} válidos` },
+    { label: "Alertas de vencimento", value: vencidos.length, hint: "precisam de renovação" },
+    { label: "Aproveitamento médio", value: `${mediaAproveitamento}%`, hint: "requisitos já cumpridos" },
+  ];
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div>
+      <PageHeader
+        eyebrow="Visão geral"
+        title="Bom te ver de novo."
+        subtitle="Aqui está o retrato do seu acervo e das licitações em andamento agora."
+        action={
+          <Link href="/licitacoes/nova">
+            <Button>+ Nova licitação</Button>
+          </Link>
+        }
+      />
+
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        {stats.map((s) => (
+          <Card key={s.label} padding="lg">
+            <p className="text-[13px] font-medium text-ink-soft">{s.label}</p>
+            <p className="mt-3 text-[32px] font-semibold tracking-tight text-ink">
+              {s.value}
+            </p>
+            <p className="mt-1 text-[12.5px] text-ink-faint">{s.hint}</p>
+          </Card>
+        ))}
+      </div>
+
+      <div className="mt-10 grid grid-cols-1 gap-6 xl:grid-cols-3">
+        <div className="xl:col-span-2">
+          <div className="mb-4 flex items-center justify-between">
+            <h2 className="text-[17px] font-semibold tracking-tight text-ink">
+              Licitações em andamento
+            </h2>
+            <Link href="/licitacoes" className="text-[13.5px] font-medium text-purple-700 hover:text-purple-900">
+              Ver todas →
+            </Link>
+          </div>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            {ativas.map((lic) => (
+              <LicitacaoCard key={lic.id} lic={lic} />
+            ))}
+          </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+
+        <div>
+          <div className="mb-4 flex items-center justify-between">
+            <h2 className="text-[17px] font-semibold tracking-tight text-ink">
+              Documentos vencidos
+            </h2>
+            <Link href="/acervo" className="text-[13.5px] font-medium text-purple-700 hover:text-purple-900">
+              Ver acervo →
+            </Link>
+          </div>
+          <Card padding="none" className="divide-y divide-hairline overflow-hidden">
+            {vencidos.map((doc) => (
+              <div key={doc.id} className="flex items-center justify-between gap-3 px-5 py-4">
+                <div className="min-w-0">
+                  <p className="truncate text-[13.5px] font-medium text-ink">{doc.categoria}</p>
+                  <p className="truncate text-[12px] text-ink-faint">{doc.nome}</p>
+                </div>
+                <span className="shrink-0 text-[12px] font-medium text-(--red)">
+                  {doc.validade}
+                </span>
+              </div>
+            ))}
+            {vencidos.length === 0 && (
+              <p className="px-5 py-6 text-[13px] text-ink-soft">Nenhum documento vencido. 🎉</p>
+            )}
+          </Card>
+
+          <Card padding="lg" className="mt-4">
+            <p className="text-[13.5px] font-semibold text-ink">Saúde do acervo</p>
+            <div className="mt-4 space-y-3">
+              {[
+                { label: "Válidos", value: acervo.length - vencidos.length, total: acervo.length },
+                { label: "Vencidos", value: vencidos.length, total: acervo.length },
+              ].map((row) => (
+                <div key={row.label}>
+                  <div className="mb-1.5 flex justify-between text-[12.5px] text-ink-soft">
+                    <span>{row.label}</span>
+                    <span>{row.value}/{row.total}</span>
+                  </div>
+                  <ProgressBar value={(row.value / row.total) * 100} />
+                </div>
+              ))}
+            </div>
+          </Card>
         </div>
-      </main>
+      </div>
     </div>
   );
 }
